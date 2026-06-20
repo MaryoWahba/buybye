@@ -1,0 +1,5 @@
+# Local-only helper files — not needed for the published site
+.claude/
+*.url
+How to use BuyBye.txt
+BuyBye.html

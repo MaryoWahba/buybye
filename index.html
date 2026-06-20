@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BuyBye · Savings Tracker</title>
+<meta name="theme-color" content="#0e9f6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BuyBye">
+<meta name="description" content="BuyBye — track the money you save by saying no to impulse buys.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%2334d399"/><stop offset="1" stop-color="%230e9f6e"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(%23g)"/><path d="M20 34l8 8 16-18" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="apple-touch-icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%2334d399"/><stop offset="1" stop-color="%230e9f6e"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(%23g)"/><path d="M20 34l8 8 16-18" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="manifest" href='data:application/json,{"name":"BuyBye — Savings Tracker","short_name":"BuyBye","start_url":".","display":"standalone","background_color":"%23f3f6f4","theme_color":"%230e9f6e","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230e9f6e%22/%3E%3Cpath d=%22M20 34l8 8 16-18%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}'>
+<style>
+  :root{
+    --bg:#eef2f0; --bg2:#e3eae6;
+    --surface:#ffffff; --surface-2:#f6f9f7; --border:#e4eae7;
+    --text:#0f1b16; --muted:#6b7c74; --faint:#9aa8a1;
+    --brand:#0e9f6e; --brand-2:#34d399; --brand-ink:#065f46;
+    --accent:#6366f1; --warn:#f59e0b; --danger:#ef4444;
+    --shadow:0 6px 24px rgba(16,40,30,.08); --shadow-lg:0 18px 50px rgba(16,40,30,.16);
+    --radius:20px; --radius-sm:14px;
+    --nav-h:64px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0b110e; --bg2:#0f1713;
+    --surface:#141d18; --surface-2:#19231d; --border:#243029;
+    --text:#eaf2ee; --muted:#9fb1a8; --faint:#6f8077;
+    --brand:#10b981; --brand-2:#34d399; --brand-ink:#a7f3d0;
+    --shadow:0 6px 24px rgba(0,0,0,.4); --shadow-lg:0 18px 50px rgba(0,0,0,.5);
+  }
+  @media (prefers-color-scheme: dark){
+    html[data-theme="auto"]{
+      --bg:#0b110e; --bg2:#0f1713;
+      --surface:#141d18; --surface-2:#19231d; --border:#243029;
+      --text:#eaf2ee; --muted:#9fb1a8; --faint:#6f8077;
+      --brand:#10b981; --brand-2:#34d399; --brand-ink:#a7f3d0;
+      --shadow:0 6px 24px rgba(0,0,0,.4); --shadow-lg:0 18px 50px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, var(--bg2), var(--bg));
+    color:var(--text); -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
+  }
+  #app{
+    max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh;
+    background:var(--bg); position:relative; display:flex; flex-direction:column;
+    box-shadow:0 0 80px rgba(0,0,0,.06);
+  }
+  @media(min-width:520px){ #app{border-left:1px solid var(--border); border-right:1px solid var(--border);} }
+
+  /* Header */
+  header.app-head{
+    padding:calc(env(safe-area-inset-top) + 18px) 20px 8px; display:flex; align-items:center; gap:12px;
+  }
+  .avatar{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;
+    background:linear-gradient(135deg,var(--brand-2),var(--brand)); box-shadow:var(--shadow); flex:0 0 auto;}
+  .hello{flex:1;min-width:0}
+  .hello .sub{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .hello .name{font-size:19px;font-weight:800;line-height:1.15; white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--border);background:var(--surface);
+    color:var(--text);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s}
+  .icon-btn:active{transform:scale(.92)}
+
+  /* Views */
+  main{flex:1; padding:6px 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px)}
+  .view{display:none; animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Hero card */
+  .hero{
+    margin:8px 4px 18px; padding:24px 22px; border-radius:24px; color:#fff; position:relative; overflow:hidden;
+    background:linear-gradient(135deg,#0e9f6e 0%,#10b981 55%,#059669 100%); box-shadow:var(--shadow-lg);
+  }
+  .hero::after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.25),transparent 60%)}
+  .hero .label{font-size:13px;font-weight:700;opacity:.9;letter-spacing:.04em;text-transform:uppercase}
+  .hero .amount{font-size:46px;font-weight:850;letter-spacing:-1.5px;margin:4px 0 2px;line-height:1}
+  .hero .amount small{font-size:24px;font-weight:800;opacity:.85}
+  .hero .since{font-size:12.5px;opacity:.85;font-weight:600}
+  .hero-row{display:flex;gap:10px;margin-top:18px}
+  .chip{background:rgba(255,255,255,.16);backdrop-filter:blur(4px);border-radius:14px;padding:10px 12px;flex:1;
+    border:1px solid rgba(255,255,255,.18)}
+  .chip .k{font-size:11px;opacity:.85;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .chip .v{font-size:18px;font-weight:800;margin-top:2px}
+
+  /* Section titles */
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:22px 6px 12px}
+  .sec-title h2{font-size:16px;font-weight:800;margin:0}
+  .sec-title a{font-size:13px;font-weight:700;color:var(--brand);text-decoration:none;cursor:pointer}
+
+  /* Cards */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .pad{padding:16px}
+
+  /* Goal card */
+  .goal{padding:16px;margin-bottom:12px}
+  .goal .top{display:flex;align-items:center;gap:12px}
+  .goal .gicon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;
+    background:var(--surface-2);border:1px solid var(--border)}
+  .goal .gname{font-weight:800;font-size:15px}
+  .goal .gsub{font-size:12.5px;color:var(--muted);font-weight:600}
+  .goal .pct{margin-left:auto;font-weight:850;font-size:16px;color:var(--brand)}
+  .bar{height:12px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;margin-top:13px}
+  .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand-2),var(--brand));
+    width:0;transition:width .9s cubic-bezier(.16,1,.3,1)}
+  .goal.done .bar > i{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .goal .vals{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--muted);font-weight:600}
+
+  /* List rows */
+  .row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:0}
+  .row .ricon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:0 0 auto;
+    background:var(--surface-2);border:1px solid var(--border)}
+  .row .rmid{flex:1;min-width:0}
+  .row .rmid .t{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .rmid .s{font-size:12px;color:var(--muted);font-weight:600}
+  .row .ramt{font-weight:800;color:var(--brand);font-size:15px}
+  .row.tap{cursor:pointer}
+  .day-label{font-size:12px;font-weight:800;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin:18px 6px 8px}
+
+  .empty{text-align:center;color:var(--muted);padding:40px 20px}
+  .empty .e-emoji{font-size:40px;margin-bottom:10px}
+  .empty .e-t{font-weight:800;color:var(--text);margin-bottom:4px}
+  .empty .e-s{font-size:13.5px;line-height:1.5}
+
+  /* Stats */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{padding:16px}
+  .stat .k{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .stat .v{font-size:24px;font-weight:850;margin-top:4px;letter-spacing:-.5px}
+  .stat .v.sm{font-size:19px}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding:10px 4px 0}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .chart .col .bb{width:100%;max-width:26px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--brand-2),var(--brand));
+    min-height:4px;transition:height .8s cubic-bezier(.16,1,.3,1)}
+  .chart .col .dl{font-size:10.5px;color:var(--muted);font-weight:700}
+  .catbar{display:flex;align-items:center;gap:10px;margin:11px 2px}
+  .catbar .cn{width:96px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .catbar .ct{flex:1;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+  .catbar .ct > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand-2),var(--brand))}
+  .catbar .cv{font-size:12px;font-weight:800;color:var(--muted);width:64px;text-align:right}
+
+  /* Bottom nav */
+  nav.tabbar{
+    position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+    max-width:480px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);
+    background:color-mix(in srgb, var(--surface) 86%, transparent);backdrop-filter:blur(16px);
+    border-top:1px solid var(--border);display:flex;align-items:stretch;z-index:50;
+  }
+  nav.tabbar button{flex:1;background:none;border:0;color:var(--faint);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;cursor:pointer;padding:0}
+  nav.tabbar button.on{color:var(--brand)}
+  nav.tabbar button svg{width:23px;height:23px}
+  .fab-wrap{flex:0 0 76px;position:relative}
+  .fab{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:60px;height:60px;border-radius:20px;
+    border:0;background:linear-gradient(135deg,var(--brand-2),var(--brand));color:#fff;box-shadow:0 10px 24px rgba(14,159,110,.45);
+    cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+  .fab:active{transform:translateX(-50%) scale(.9)}
+  .fab svg{width:30px;height:30px}
+
+  /* Sheet / modal */
+  .scrim{position:fixed;inset:0;background:rgba(8,18,14,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;
+    transition:opacity .25s;z-index:100}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--surface);
+    border-radius:26px 26px 0 0;box-shadow:var(--shadow-lg);transform:translateY(102%);transition:transform .32s cubic-bezier(.16,1,.3,1);
+    z-index:101;padding:10px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:92vh;max-height:92dvh;overflow-y:auto}
+  .sheet.show{transform:none}
+  .grab{width:42px;height:5px;border-radius:99px;background:var(--border);margin:6px auto 14px}
+  .sheet h3{margin:0 0 4px;font-size:20px;font-weight:850}
+  .sheet .lead{color:var(--muted);font-size:13.5px;margin:0 0 18px;font-weight:600}
+  label.fld{display:block;margin-bottom:14px}
+  label.fld .lt{font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:7px;display:block;text-transform:uppercase;letter-spacing:.03em}
+  input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--surface-2);border:1.5px solid var(--border);
+    border-radius:14px;padding:13px 14px;font-weight:600;outline:none;transition:border-color .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+  textarea{resize:none;min-height:64px}
+  .amount-in{display:flex;align-items:center;background:var(--surface-2);border:1.5px solid var(--border);border-radius:16px;padding:6px 16px}
+  .amount-in:focus-within{border-color:var(--brand)}
+  .amount-in span{font-size:30px;font-weight:850;color:var(--muted)}
+  .amount-in input{border:0;background:none;font-size:34px;font-weight:850;padding:8px 6px;letter-spacing:-1px}
+  .presets{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .presets button{flex:1;min-width:60px;border:1.5px solid var(--border);background:var(--surface);border-radius:12px;
+    padding:9px 4px;font-weight:800;color:var(--text);cursor:pointer;font-size:13.5px}
+  .presets button:active{background:var(--surface-2)}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .cats button{border:1.5px solid var(--border);background:var(--surface);border-radius:14px;padding:11px 6px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--text)}
+  .cats button .ce{font-size:21px}
+  .cats button.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand-ink)}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:850;cursor:pointer;
+    background:linear-gradient(135deg,var(--brand-2),var(--brand));color:#fff;box-shadow:0 8px 20px rgba(14,159,110,.35);margin-top:6px}
+  .btn:active{transform:scale(.99)}
+  .btn.ghost{background:var(--surface-2);color:var(--text);box-shadow:none;border:1.5px solid var(--border)}
+  .btn.danger{background:var(--surface-2);color:var(--danger);box-shadow:none;border:1.5px solid var(--border)}
+  .btn.sm{padding:12px;font-size:14px}
+  .row-actions{display:flex;gap:10px}
+  .row-actions .btn{margin-top:0}
+
+  /* Settings */
+  .set-row{display:flex;align-items:center;gap:14px;padding:15px 16px;border-bottom:1px solid var(--border)}
+  .set-row:last-child{border-bottom:0}
+  .set-row .si{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--border);font-size:17px}
+  .set-row .sl{flex:1}
+  .set-row .sl .t{font-weight:700;font-size:14.5px}
+  .set-row .sl .s{font-size:12px;color:var(--muted);font-weight:600}
+  .seg{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:2px}
+  .seg button{border:0;background:none;padding:7px 11px;border-radius:9px;font-weight:800;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
+
+  /* Toast */
+  #toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 30px);transform:translate(-50%,20px);max-width:420px;width:calc(100% - 40px);
+    background:var(--text);color:var(--bg);padding:14px 18px;border-radius:16px;font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);
+    opacity:0;pointer-events:none;transition:.3s;z-index:200;text-align:center;line-height:1.4}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:300}
+
+  .footer-note{text-align:center;color:var(--faint);font-size:11.5px;font-weight:600;padding:22px 20px 6px}
+  .link{color:var(--brand);font-weight:700;cursor:pointer;text-decoration:none}
+  .pill{display:inline-block;background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-head">
+    <div class="avatar" id="avatar">B</div>
+    <div class="hello">
+      <div class="sub" id="greet-sub">Welcome back</div>
+      <div class="name" id="greet-name">Friend</div>
+    </div>
+    <button class="icon-btn" id="open-settings" title="Settings" aria-label="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <div class="label">Total saved by saying no</div>
+        <div class="amount" id="hero-amount">$0</div>
+        <div class="since" id="hero-since">Start tracking your wins</div>
+        <div class="hero-row">
+          <div class="chip"><div class="k">🔥 Streak</div><div class="v" id="hero-streak">0 days</div></div>
+          <div class="chip"><div class="k">✋ Resisted</div><div class="v" id="hero-count">0</div></div>
+          <div class="chip"><div class="k">📅 This month</div><div class="v" id="hero-month">$0</div></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h2 id="home-goal-title">Your goal</h2><a id="home-goal-link">All goals →</a></div>
+      <div id="home-goal"></div>
+
+      <div class="sec-title"><h2>Recent wins</h2><a id="home-history-link">See all →</a></div>
+      <div class="card" id="home-recent"></div>
+
+      <div class="footer-note">Every "no" is a brick in your house fund 🧱</div>
+    </section>
+
+    <!-- GOALS -->
+    <section class="view" id="view-goals">
+      <div class="sec-title" style="margin-top:14px"><h2>Goals</h2><a id="add-goal-link">+ New goal</a></div>
+      <p style="color:var(--muted);font-size:13px;font-weight:600;margin:0 6px 14px;line-height:1.5">
+        Your savings flow into goals from top to bottom. Finish the first, and the overflow rolls into the next.
+      </p>
+      <div id="goals-list"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="view" id="view-stats">
+      <div class="sec-title" style="margin-top:14px"><h2>Your stats</h2></div>
+      <div class="stat-grid" style="margin-bottom:12px">
+        <div class="card stat"><div class="k">Total saved</div><div class="v" id="st-total">$0</div></div>
+        <div class="card stat"><div class="k">Times you said no</div><div class="v" id="st-count">0</div></div>
+        <div class="card stat"><div class="k">This week</div><div class="v sm" id="st-week">$0</div></div>
+        <div class="card stat"><div class="k">Avg per resist</div><div class="v sm" id="st-avg">$0</div></div>
+      </div>
+
+      <div class="sec-title"><h2>Last 7 days</h2></div>
+      <div class="card pad"><div class="chart" id="chart7"></div></div>
+
+      <div class="sec-title"><h2>Where you resist most</h2></div>
+      <div class="card pad" id="cat-breakdown"></div>
+
+      <div class="card pad" id="fun-fact" style="margin-top:14px"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" id="view-history">
+      <div class="sec-title" style="margin-top:14px"><h2>History</h2><a id="hist-export">Export ↑</a></div>
+      <div id="history-list"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+    <button data-tab="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg>Goals</button>
+    <div class="fab-wrap"><button class="fab" id="fab" aria-label="Log a resist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+    <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+  </nav>
+</div>
+
+<!-- Scrim + sheets -->
+<div class="scrim" id="scrim"></div>
+
+<!-- Add Resist sheet -->
+<div class="sheet" id="sheet-add">
+  <div class="grab"></div>
+  <h3>I said no 🙌</h3>
+  <p class="lead">How much would you have spent?</p>
+  <div class="amount-in"><span id="cur-sym">$</span><input id="r-amount" type="number" inputmode="decimal" placeholder="0" min="0" step="0.01"></div>
+  <div class="presets" id="presets"></div>
+  <div style="height:16px"></div>
+  <label class="fld"><span class="lt">What were you tempted by?</span><input id="r-item" type="text" placeholder="e.g. iced latte, new sneakers…" maxlength="60"></label>
+  <span class="lt" style="font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:7px;display:block;text-transform:uppercase;letter-spacing:.03em">Category</span>
+  <div class="cats" id="cats"></div>
+  <div style="height:16px"></div>
+  <label class="fld"><span class="lt">When</span><input id="r-date" type="date"></label>
+  <button class="btn" id="r-save">Bank this saving 🏦</button>
+  <button class="btn ghost sm" id="r-cancel" style="margin-top:10px">Cancel</button>
+</div>
+
+<!-- Goal sheet -->
+<div class="sheet" id="sheet-goal">
+  <div class="grab"></div>
+  <h3 id="goal-sheet-title">New goal</h3>
+  <p class="lead">What are you saving toward?</p>
+  <label class="fld"><span class="lt">Goal name</span><input id="g-name" type="text" placeholder="e.g. House down payment" maxlength="40"></label>
+  <label class="fld"><span class="lt">Emoji</span><input id="g-emoji" type="text" placeholder="🏠" maxlength="2"></label>
+  <label class="fld"><span class="lt">Target amount</span><div class="amount-in"><span id="cur-sym2">$</span><input id="g-target" type="number" inputmode="decimal" placeholder="0" min="1" step="100"></div></label>
+  <button class="btn" id="g-save">Save goal</button>
+  <button class="btn danger sm" id="g-delete" style="margin-top:10px;display:none">Delete this goal</button>
+  <button class="btn ghost sm" id="g-cancel" style="margin-top:10px">Cancel</button>
+</div>
+
+<!-- Settings sheet -->
+<div class="sheet" id="sheet-settings">
+  <div class="grab"></div>
+  <h3>Settings</h3>
+  <p class="lead">Make BuyBye yours.</p>
+  <label class="fld"><span class="lt">Your name</span><input id="s-name" type="text" maxlength="24"></label>
+  <label class="fld"><span class="lt">Currency</span>
+    <select id="s-currency">
+      <option value="CAD">🇨🇦 Canadian Dollar (CAD)</option>
+      <option value="USD">🇺🇸 US Dollar (USD)</option>
+      <option value="EUR">🇪🇺 Euro (EUR)</option>
+      <option value="GBP">🇬🇧 British Pound (GBP)</option>
+      <option value="AUD">🇦🇺 Australian Dollar (AUD)</option>
+      <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+      <option value="JPY">🇯🇵 Japanese Yen (JPY)</option>
+    </select>
+  </label>
+  <div class="set-row" style="border:1px solid var(--border);border-radius:14px;margin-bottom:14px">
+    <div class="si">🎨</div>
+    <div class="sl"><div class="t">Appearance</div><div class="s">Light, dark, or match your device</div></div>
+    <div class="seg" id="theme-seg">
+      <button data-theme="light">Light</button>
+      <button data-theme="dark">Dark</button>
+      <button data-theme="auto">Auto</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="set-row" id="set-export"><div class="si">📤</div><div class="sl"><div class="t">Export / backup data</div><div class="s">Download a file to keep or move to another device</div></div></div>
+    <div class="set-row" id="set-import"><div class="si">📥</div><div class="sl"><div class="t">Import data</div><div class="s">Restore from a backup file</div></div></div>
+    <div class="set-row" id="set-reset"><div class="si">🗑️</div><div class="sl"><div class="t" style="color:var(--danger)">Reset everything</div><div class="s">Erase all data and start over</div></div></div>
+  </div>
+  <button class="btn" id="s-save">Done</button>
+  <div class="footer-note">BuyBye · made for Maryo 💚 · your data stays on this device</div>
+  <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+</div>
+
+<!-- Onboarding sheet -->
+<div class="sheet" id="sheet-onboard">
+  <div class="grab"></div>
+  <h3 id="ob-title">Welcome to BuyBye 👋</h3>
+  <p class="lead" id="ob-lead">Track the money you save by saying <b>no</b> to impulse buys — and watch it grow into something real.</p>
+  <label class="fld"><span class="lt">What should we call you?</span><input id="ob-name" type="text" placeholder="Your name" maxlength="24"></label>
+  <label class="fld"><span class="lt">Currency</span>
+    <select id="ob-currency">
+      <option value="CAD">🇨🇦 Canadian Dollar (CAD)</option>
+      <option value="USD">🇺🇸 US Dollar (USD)</option>
+      <option value="EUR">🇪🇺 Euro (EUR)</option>
+      <option value="GBP">🇬🇧 British Pound (GBP)</option>
+      <option value="AUD">🇦🇺 Australian Dollar (AUD)</option>
+      <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+      <option value="JPY">🇯🇵 Japanese Yen (JPY)</option>
+    </select>
+  </label>
+  <label class="fld"><span class="lt">Your big goal</span><input id="ob-goal" type="text" placeholder="House down payment" maxlength="40"></label>
+  <label class="fld"><span class="lt">Target amount (you can change this anytime)</span><div class="amount-in"><span>$</span><input id="ob-target" type="number" inputmode="decimal" placeholder="25000" min="1" step="500"></div></label>
+  <button class="btn" id="ob-start">Let's start saving 🚀</button>
+</div>
+
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Storage ---------- */
+const KEY = "buybye.v1";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function freshState(){
+  return {
+    user:{ name:"", currency:"CAD", theme:"auto", onboarded:false, createdAt: Date.now() },
+    resists:[],
+    goals:[]
+  };
+}
+let state = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.user) return s; }catch(e){}
+  return freshState();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+/* ---------- Helpers ---------- */
+const CATS = [
+  {id:"coffee", e:"☕", n:"Coffee"},
+  {id:"food",   e:"🍔", n:"Dining"},
+  {id:"clothes",e:"👕", n:"Clothes"},
+  {id:"tech",   e:"📱", n:"Tech"},
+  {id:"subs",   e:"📺", n:"Subscriptions"},
+  {id:"fun",    e:"🎉", n:"Going out"},
+  {id:"impulse",e:"🛒", n:"Impulse"},
+  {id:"beauty", e:"💄", n:"Beauty"},
+  {id:"other",  e:"✨", n:"Other"}
+];
+const catOf = id => CATS.find(c=>c.id===id) || CATS[CATS.length-1];
+
+function fmt(n){
+  const c = state.user.currency || "CAD";
+  const noDec = (c==="JPY");
+  try{
+    return new Intl.NumberFormat(undefined,{style:"currency",currency:c,
+      minimumFractionDigits:noDec?0:(Number.isInteger(n)?0:2),
+      maximumFractionDigits:noDec?0:2}).format(n||0);
+  }catch(e){ return "$"+(n||0).toFixed(2); }
+}
+function curSymbol(){
+  try{
+    const p = new Intl.NumberFormat(undefined,{style:"currency",currency:state.user.currency}).formatToParts(0);
+    const s = p.find(x=>x.type==="currency"); return s?s.value:"$";
+  }catch(e){ return "$"; }
+}
+const pad = n => String(n).padStart(2,"0");
+function dayKey(d){ d=new Date(d); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function todayKey(){ return dayKey(new Date()); }
+function prettyDay(key){
+  const tk = todayKey();
+  const y = new Date(); y.setDate(y.getDate()-1);
+  if(key===tk) return "Today";
+  if(key===dayKey(y)) return "Yesterday";
+  const d = new Date(key+"T12:00:00");
+  return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+}
+
+const totalSaved = () => state.resists.reduce((s,r)=>s+r.amount,0);
+function sumSince(ts){ return state.resists.filter(r=>r.ts>=ts).reduce((s,r)=>s+r.amount,0); }
+function startOfWeek(){ const d=new Date(); const day=(d.getDay()+6)%7; d.setHours(0,0,0,0); d.setDate(d.getDate()-day); return d.getTime(); }
+function startOfMonth(){ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),1).getTime(); }
+
+function streak(){
+  if(!state.resists.length) return 0;
+  const days = new Set(state.resists.map(r=>dayKey(r.ts)));
+  let n=0; let d=new Date();
+  if(!days.has(dayKey(d))){ d.setDate(d.getDate()-1); if(!days.has(dayKey(d))) return 0; }
+  while(days.has(dayKey(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+/* Waterfall: total saved fills goals top-to-bottom */
+function goalProgress(){
+  let pool = totalSaved();
+  return state.goals.map(g=>{
+    const funded = Math.min(pool, g.target);
+    pool = Math.max(0, pool - g.target);
+    return { ...g, funded, pct: g.target>0 ? Math.min(100, funded/g.target*100) : 0, done: funded>=g.target };
+  });
+}
+
+/* ---------- DOM ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const scrim = $("#scrim");
+let openSheetEl = null;
+function openSheet(el){ openSheetEl=el; scrim.classList.add("show"); el.classList.add("show"); }
+function closeSheet(){ scrim.classList.remove("show"); $$(".sheet").forEach(s=>s.classList.remove("show")); openSheetEl=null; }
+scrim.addEventListener("click", ()=>{ if(openSheetEl!==$("#sheet-onboard")) closeSheet(); });
+
+let toastT;
+function toast(msg){ const t=$("#toast"); t.innerHTML=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+
+/* ---------- Theme ---------- */
+function applyTheme(){ document.documentElement.setAttribute("data-theme", state.user.theme||"auto"); }
+
+/* ---------- Count up ---------- */
+function countUp(el, to){
+  const from = parseFloat(el.dataset.val||"0")||0;
+  el.dataset.val = to;
+  const start = performance.now(), dur = 650;
+  function step(t){
+    const p = Math.min(1,(t-start)/dur);
+    const e = 1-Math.pow(1-p,3);
+    el.textContent = fmt(from+(to-from)*e);
+    if(p<1) requestAnimationFrame(step); else el.textContent = fmt(to);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Render ---------- */
+function renderHeader(){
+  const name = state.user.name || "Friend";
+  $("#greet-name").textContent = (function(){
+    const h=new Date().getHours();
+    const g = h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+    return g+", "+name.split(" ")[0];
+  })();
+  $("#greet-sub").textContent = "Let's keep that money 💸";
+  $("#avatar").textContent = (name.trim()[0]||"B").toUpperCase();
+}
+
+function renderHome(){
+  const total = totalSaved();
+  countUp($("#hero-amount"), total);
+  const since = state.resists.length
+    ? "Since "+new Date(state.user.createdAt).toLocaleDateString(undefined,{month:"long",day:"numeric"})
+    : "Tap + to log your first win";
+  $("#hero-since").textContent = since;
+  $("#hero-streak").textContent = streak()+(streak()===1?" day":" days");
+  $("#hero-count").textContent = state.resists.length;
+  $("#hero-month").textContent = fmt(sumSince(startOfMonth()));
+
+  // primary goal
+  const gp = goalProgress();
+  const prim = gp[0];
+  const wrap = $("#home-goal");
+  if(prim){
+    $("#home-goal-title").textContent = "Goal · "+prim.name;
+    wrap.innerHTML = goalCardHTML(prim);
+    requestAnimationFrame(()=>{ const b=wrap.querySelector(".bar > i"); if(b) b.style.width = prim.pct+"%"; });
+  }else{
+    $("#home-goal-title").textContent = "Your goal";
+    wrap.innerHTML = '<div class="card pad empty"><div class="e-emoji">🎯</div><div class="e-t">No goal yet</div><div class="e-s">Set something to save toward — a house, a trip, anything.</div><button class="btn sm" style="margin-top:14px;max-width:220px;margin-left:auto;margin-right:auto" onclick="window.__bb.addGoal()">Create a goal</button></div>';
+  }
+
+  // recent
+  const recent = $("#home-recent");
+  const items = [...state.resists].sort((a,b)=>b.ts-a.ts).slice(0,4);
+  if(!items.length){
+    recent.innerHTML = '<div class="empty"><div class="e-emoji">🛍️</div><div class="e-t">No wins yet</div><div class="e-s">Next time you almost buy something you don\'t need, log it here instead.</div></div>';
+  }else{
+    recent.innerHTML = items.map(rowHTML).join("");
+  }
+}
+
+function goalCardHTML(g){
+  const left = Math.max(0, g.target-g.funded);
+  return '<div class="goal card '+(g.done?"done":"")+'">'+
+    '<div class="top"><div class="gicon">'+(g.emoji||"🎯")+'</div>'+
+    '<div><div class="gname">'+esc(g.name)+'</div><div class="gsub">'+(g.done?"Goal reached! 🎉":fmt(left)+" to go")+'</div></div>'+
+    '<div class="pct">'+Math.round(g.pct)+'%</div></div>'+
+    '<div class="bar"><i></i></div>'+
+    '<div class="vals"><span>'+fmt(g.funded)+'</span><span>'+fmt(g.target)+'</span></div></div>';
+}
+
+function rowHTML(r){
+  const c = catOf(r.category);
+  return '<div class="row tap" data-rid="'+r.id+'"><div class="ricon">'+c.e+'</div>'+
+    '<div class="rmid"><div class="t">'+esc(r.item||c.n)+'</div><div class="s">'+c.n+' · '+prettyDay(dayKey(r.ts))+'</div></div>'+
+    '<div class="ramt">+'+fmt(r.amount)+'</div></div>';
+}
+
+function renderGoals(){
+  const gp = goalProgress();
+  const list = $("#goals-list");
+  if(!gp.length){
+    list.innerHTML = '<div class="card pad empty"><div class="e-emoji">🎯</div><div class="e-t">No goals yet</div><div class="e-s">What are you saving for? Add your first goal to give every "no" a purpose.</div></div>';
+    return;
+  }
+  list.innerHTML = gp.map((g,i)=>{
+    const tag = i===0 ? '<span class="pill" style="margin-left:8px">Filling now</span>' : (g.funded>0 && !g.done ? '' : '');
+    let html = '<div data-gid="'+g.id+'" class="goal-wrap" style="margin-bottom:12px">';
+    html += '<div class="goal card '+(g.done?"done":"")+'" data-edit="'+g.id+'" style="cursor:pointer">'+
+      '<div class="top"><div class="gicon">'+(g.emoji||"🎯")+'</div>'+
+      '<div style="min-width:0"><div class="gname">'+esc(g.name)+(i===0?' '+tag:'')+'</div><div class="gsub">'+(g.done?"Reached! 🎉":fmt(Math.max(0,g.target-g.funded))+" to go")+'</div></div>'+
+      '<div class="pct">'+Math.round(g.pct)+'%</div></div>'+
+      '<div class="bar"><i></i></div>'+
+      '<div class="vals"><span>'+fmt(g.funded)+'</span><span>'+fmt(g.target)+'</span></div></div></div>';
+    return html;
+  }).join("");
+  requestAnimationFrame(()=>{
+    list.querySelectorAll(".goal-wrap").forEach((w,i)=>{ const b=w.querySelector(".bar > i"); if(b) b.style.width = gp[i].pct+"%"; });
+  });
+}
+
+function renderStats(){
+  const total = totalSaved();
+  $("#st-total").textContent = fmt(total);
+  $("#st-count").textContent = state.resists.length;
+  $("#st-week").textContent = fmt(sumSince(startOfWeek()));
+  $("#st-avg").textContent = fmt(state.resists.length ? total/state.resists.length : 0);
+
+  // last 7 days
+  const chart = $("#chart7"); chart.innerHTML="";
+  const days=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d); }
+  const sums = days.map(d=>{ const k=dayKey(d); return state.resists.filter(r=>dayKey(r.ts)===k).reduce((s,r)=>s+r.amount,0); });
+  const max = Math.max(1,...sums);
+  days.forEach((d,i)=>{
+    const col=document.createElement("div"); col.className="col";
+    const h = sums[i]>0 ? Math.max(6,(sums[i]/max*100)) : 2;
+    col.innerHTML = '<div class="bb" style="height:0" title="'+fmt(sums[i])+'"></div><div class="dl">'+d.toLocaleDateString(undefined,{weekday:"narrow"})+'</div>';
+    chart.appendChild(col);
+    requestAnimationFrame(()=>{ col.querySelector(".bb").style.height = h+"%"; });
+  });
+
+  // category breakdown
+  const byCat = {};
+  state.resists.forEach(r=>{ byCat[r.category]=(byCat[r.category]||0)+r.amount; });
+  const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const cb = $("#cat-breakdown");
+  if(!entries.length){ cb.innerHTML='<div class="empty" style="padding:20px"><div class="e-s">Log a few wins and your spending temptations will show up here.</div></div>'; }
+  else{
+    const cmax = entries[0][1];
+    cb.innerHTML = entries.map(([cid,v])=>{
+      const c=catOf(cid);
+      return '<div class="catbar"><div class="cn">'+c.e+' '+c.n+'</div><div class="ct"><i style="width:'+(v/cmax*100)+'%"></i></div><div class="cv">'+fmt(v)+'</div></div>';
+    }).join("");
+  }
+
+  // fun fact
+  const ff=$("#fun-fact");
+  if(!state.resists.length){ ff.innerHTML='<div class="e-s" style="color:var(--muted);font-weight:600">💡 Tip: the trick isn\'t never buying — it\'s noticing the times you almost did, and banking the difference.</div>'; }
+  else{
+    const biggest=[...state.resists].sort((a,b)=>b.amount-a.amount)[0];
+    const coffees=Math.floor(total/6);
+    ff.innerHTML='<div style="font-weight:800;margin-bottom:8px">🧠 Did you know?</div>'+
+      '<div class="e-s" style="color:var(--muted);font-weight:600;line-height:1.6">You\'ve resisted '+state.resists.length+' purchases. '+
+      'Your biggest save was <b style="color:var(--text)">'+esc(biggest.item||catOf(biggest.category).n)+'</b> at '+fmt(biggest.amount)+'. '+
+      'That total is about <b style="color:var(--text)">'+coffees+' coffees</b> you didn\'t buy — all going toward '+
+      (state.goals[0]?('<b style="color:var(--text)">'+esc(state.goals[0].name)+'</b>'):'your future')+'.</div>';
+  }
+}
+
+function renderHistory(){
+  const list=$("#history-list");
+  if(!state.resists.length){
+    list.innerHTML='<div class="card pad empty"><div class="e-emoji">📜</div><div class="e-t">Nothing here yet</div><div class="e-s">Your resisted purchases will appear here, newest first.</div></div>';
+    return;
+  }
+  const sorted=[...state.resists].sort((a,b)=>b.ts-a.ts);
+  const groups={};
+  sorted.forEach(r=>{ const k=dayKey(r.ts); (groups[k]=groups[k]||[]).push(r); });
+  let html="";
+  Object.keys(groups).forEach(k=>{
+    const dayTotal=groups[k].reduce((s,r)=>s+r.amount,0);
+    html+='<div class="day-label">'+prettyDay(k)+' · '+fmt(dayTotal)+'</div>';
+    html+='<div class="card">'+groups[k].map(rowHTML).join("")+'</div>';
+  });
+  list.innerHTML=html;
+}
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+function renderAll(){ renderHeader(); renderHome(); renderGoals(); renderStats(); renderHistory(); applyTheme(); }
+
+/* ---------- Navigation ---------- */
+function go(tab){
+  $$(".view").forEach(v=>v.classList.remove("active"));
+  $("#view-"+tab).classList.add("active");
+  $$(".tabbar button[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(tab==="stats") renderStats();
+  if(tab==="goals") renderGoals();
+  if(tab==="history") renderHistory();
+  if(tab==="home") renderHome();
+}
+$$(".tabbar button[data-tab]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
+$("#home-history-link").addEventListener("click",()=>go("history"));
+$("#home-goal-link").addEventListener("click",()=>go("goals"));
+
+/* ---------- Add Resist ---------- */
+let pickedCat="impulse";
+function buildAddSheet(){
+  $("#cur-sym").textContent=curSymbol();
+  $("#presets").innerHTML=[5,10,15,20,50].map(v=>'<button data-v="'+v+'">'+curSymbol()+v+'</button>').join("");
+  $("#presets").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ $("#r-amount").value=b.dataset.v; }));
+  $("#cats").innerHTML=CATS.map(c=>'<button data-c="'+c.id+'"><span class="ce">'+c.e+'</span>'+c.n+'</button>').join("");
+  $("#cats").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    pickedCat=b.dataset.c; $("#cats").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  }));
+}
+function openAdd(){
+  $("#r-amount").value=""; $("#r-item").value=""; pickedCat="impulse";
+  $("#r-date").value=todayKey();
+  $("#cats").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.c==="impulse"));
+  openSheet($("#sheet-add"));
+  setTimeout(()=>$("#r-amount").focus(),300);
+}
+$("#fab").addEventListener("click",openAdd);
+$("#r-cancel").addEventListener("click",closeSheet);
+$("#r-save").addEventListener("click",()=>{
+  const amt=parseFloat($("#r-amount").value);
+  if(!amt||amt<=0){ toast("Enter an amount first 🙂"); $("#r-amount").focus(); return; }
+  const dateVal=$("#r-date").value||todayKey();
+  const ts=new Date(dateVal+"T"+new Date().toTimeString().slice(0,8)).getTime();
+  state.resists.push({ id:uid(), amount:Math.round(amt*100)/100, item:$("#r-item").value.trim(), category:pickedCat, ts:isNaN(ts)?Date.now():ts });
+  save(); closeSheet();
+  celebrate();
+  renderAll();
+  const total=totalSaved();
+  const msgs=[
+    "Nice — "+fmt(amt)+" stays in your pocket 🧱",
+    "Another brick in the house fund! +"+fmt(amt),
+    "You just out-saved your impulse 💪 +"+fmt(amt),
+    fmt(amt)+" banked. Future-you says thanks 🙏"
+  ];
+  // goal-completion check
+  const gp=goalProgress();
+  const justDone=gp.find(g=>g.done && (g.funded-amt)<g.target);
+  if(justDone){ toast("🎉 You reached <b>"+esc(justDone.name)+"</b>!"); bigConfetti(); }
+  else toast(msgs[Math.floor(Math.random()*msgs.length)]);
+});
+
+/* ---------- Edit / delete resist ---------- */
+document.addEventListener("click",e=>{
+  const row=e.target.closest(".row[data-rid]");
+  if(row){ editResist(row.dataset.rid); }
+  const ge=e.target.closest("[data-edit]");
+  if(ge){ openGoal(ge.dataset.edit); }
+});
+function editResist(id){
+  const r=state.resists.find(x=>x.id===id); if(!r) return;
+  if(confirm('Remove "'+(r.item||catOf(r.category).n)+'" ('+fmt(r.amount)+')?\n\nThis will subtract it from your total saved.')){
+    state.resists=state.resists.filter(x=>x.id!==id); save(); renderAll(); toast("Removed.");
+  }
+}
+
+/* ---------- Goals ---------- */
+let editingGoal=null;
+function openGoal(id){
+  editingGoal=id;
+  const g=id?state.goals.find(x=>x.id===id):null;
+  $("#goal-sheet-title").textContent=g?"Edit goal":"New goal";
+  $("#g-name").value=g?g.name:"";
+  $("#g-emoji").value=g?(g.emoji||""):"";
+  $("#g-target").value=g?g.target:"";
+  $("#cur-sym2").textContent=curSymbol();
+  $("#g-delete").style.display=g?"block":"none";
+  openSheet($("#sheet-goal"));
+}
+$("#add-goal-link").addEventListener("click",()=>openGoal(null));
+$("#g-cancel").addEventListener("click",closeSheet);
+$("#g-save").addEventListener("click",()=>{
+  const name=$("#g-name").value.trim();
+  const target=parseFloat($("#g-target").value);
+  if(!name){ toast("Give your goal a name 🙂"); return; }
+  if(!target||target<=0){ toast("Set a target amount 🎯"); return; }
+  const emoji=$("#g-emoji").value.trim()||"🎯";
+  if(editingGoal){
+    const g=state.goals.find(x=>x.id===editingGoal);
+    g.name=name; g.target=Math.round(target*100)/100; g.emoji=emoji;
+  }else{
+    state.goals.push({ id:uid(), name, target:Math.round(target*100)/100, emoji, createdAt:Date.now() });
+  }
+  save(); closeSheet(); renderAll(); toast("Goal saved 🎯");
+});
+$("#g-delete").addEventListener("click",()=>{
+  if(editingGoal && confirm("Delete this goal? Your savings total stays — only the goal is removed.")){
+    state.goals=state.goals.filter(x=>x.id!==editingGoal);
+    save(); closeSheet(); renderAll(); toast("Goal deleted.");
+  }
+});
+
+/* ---------- Settings ---------- */
+$("#open-settings").addEventListener("click",()=>{
+  $("#s-name").value=state.user.name;
+  $("#s-currency").value=state.user.currency;
+  $("#theme-seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.theme===state.user.theme));
+  openSheet($("#sheet-settings"));
+});
+$("#theme-seg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  state.user.theme=b.dataset.theme; applyTheme(); save();
+  $("#theme-seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+}));
+$("#s-save").addEventListener("click",()=>{
+  state.user.name=$("#s-name").value.trim()||state.user.name;
+  state.user.currency=$("#s-currency").value;
+  save(); closeSheet(); buildAddSheet(); renderAll(); toast("Settings saved ✓");
+});
+$("#set-export").addEventListener("click",exportData);
+$("#hist-export").addEventListener("click",exportData);
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="buybye-backup-"+todayKey()+".json"; a.click();
+  URL.revokeObjectURL(url); toast("Backup downloaded 📤");
+}
+$("#set-import").addEventListener("click",()=>$("#import-file").click());
+$("#import-file").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(!data.user||!Array.isArray(data.resists)) throw 0;
+      if(confirm("Replace your current data with this backup?")){
+        state=data; save(); closeSheet(); buildAddSheet(); renderAll(); go("home"); toast("Data restored 📥");
+      }
+    }catch(err){ toast("That file didn't look right 😕"); }
+  };
+  rd.readAsText(f); e.target.value="";
+});
+$("#set-reset").addEventListener("click",()=>{
+  if(confirm("Erase ALL your data and start fresh? This can't be undone.")){
+    localStorage.removeItem(KEY); state=freshState(); save(); closeSheet(); location.reload();
+  }
+});
+
+/* ---------- Onboarding ---------- */
+function startOnboard(){
+  $("#ob-name").value = state.user.name || "Maryo";
+  $("#ob-currency").value = state.user.currency || "CAD";
+  $("#ob-goal").value = "House down payment";
+  $("#ob-target").value = "";
+  openSheet($("#sheet-onboard"));
+}
+$("#ob-start").addEventListener("click",()=>{
+  const name=$("#ob-name").value.trim()||"Friend";
+  state.user.name=name;
+  state.user.currency=$("#ob-currency").value;
+  state.user.onboarded=true;
+  state.user.createdAt=Date.now();
+  const gn=$("#ob-goal").value.trim();
+  let gt=parseFloat($("#ob-target").value);
+  if(gn){
+    if(!gt||gt<=0) gt = gn.toLowerCase().includes("house") ? 25000 : 1000; // sensible default if left blank
+    state.goals.push({ id:uid(), name:gn, target:Math.round(gt*100)/100, emoji:gn.toLowerCase().includes("house")?"🏠":"🎯", createdAt:Date.now() });
+  }
+  save(); closeSheet(); buildAddSheet(); renderAll();
+  toast("Welcome, "+name.split(" ")[0]+"! Tap ➕ whenever you resist a buy.");
+});
+
+/* ---------- Confetti ---------- */
+const cv=$("#confetti"); const ctx=cv.getContext("2d"); let parts=[]; let raf=null;
+function sizeCv(){ cv.width=innerWidth; cv.height=innerHeight; }
+addEventListener("resize",sizeCv); sizeCv();
+function celebrate(n){ burst(n||40); }
+function bigConfetti(){ burst(140); }
+function burst(n){
+  const colors=["#34d399","#10b981","#0e9f6e","#fbbf24","#6366f1","#f472b6"];
+  for(let i=0;i<n;i++){
+    parts.push({ x:innerWidth/2+(Math.random()-.5)*120, y:innerHeight*0.35,
+      vx:(Math.random()-.5)*9, vy:-Math.random()*11-4, g:0.32+Math.random()*0.15,
+      s:5+Math.random()*7, r:Math.random()*6, vr:(Math.random()-.5)*0.4,
+      c:colors[i%colors.length], life:90+Math.random()*40 });
+  }
+  if(!raf) raf=requestAnimationFrame(tick);
+}
+function tick(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life--;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.globalAlpha=Math.max(0,Math.min(1,p.life/30));
+    ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); ctx.restore();
+  });
+  parts=parts.filter(p=>p.life>0 && p.y<cv.height+40);
+  if(parts.length) raf=requestAnimationFrame(tick); else { raf=null; ctx.clearRect(0,0,cv.width,cv.height); }
+}
+
+/* ---------- expose a couple for inline handlers ---------- */
+window.__bb={ addGoal:()=>openGoal(null) };
+
+/* ---------- Boot ---------- */
+buildAddSheet();
+applyTheme();
+renderAll();
+if(!state.user.onboarded){ setTimeout(startOnboard,250); }
+})();
+</script>
+</body>
+</html>
