@@ -215,6 +215,46 @@
   .seg button{border:0;background:none;padding:7px 11px;border-radius:9px;font-weight:800;font-size:12.5px;color:var(--muted);cursor:pointer}
   .seg button.on{background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
 
+  /* Grow / calculators */
+  .calc-intro{color:var(--muted);font-size:13px;font-weight:600;margin:0 4px 14px;line-height:1.5}
+  .calc-intro b{color:var(--text)}
+  .seg-lg{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:4px;gap:4px;margin:12px 2px 16px}
+  .seg-lg button{flex:1;border:0;background:none;padding:12px 8px;border-radius:12px;font-weight:800;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .seg-lg button.on{background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
+  .calc-panel{display:none}
+  .calc-panel.on{display:block;animation:fade .3s ease}
+  .result{padding:22px;border-radius:22px;color:#fff;text-align:center;box-shadow:var(--shadow-lg);margin:2px 2px 14px;
+    background:linear-gradient(135deg,#0e9f6e 0%,#10b981 55%,#059669 100%);position:relative;overflow:hidden}
+  .result.indigo{background:linear-gradient(135deg,#6366f1 0%,#7c80f5 55%,#4f46e5 100%)}
+  .result::after{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.22),transparent 60%)}
+  .result .rk{font-size:12.5px;font-weight:800;opacity:.92;text-transform:uppercase;letter-spacing:.04em}
+  .result .rv{font-size:40px;font-weight:850;letter-spacing:-1.5px;margin:5px 0 4px;line-height:1}
+  .result .rs{font-size:13px;opacity:.92;font-weight:600;line-height:1.45}
+  .result .rs b{font-weight:850}
+  .field{margin:0 2px 16px}
+  .field .flabel{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .field .flabel .fn{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .field .flabel .fv{font-size:14px;font-weight:850;color:var(--brand)}
+  .moneyfield{display:flex;align-items:center;background:var(--surface-2);border:1.5px solid var(--border);border-radius:14px;padding:4px 14px}
+  .moneyfield:focus-within{border-color:var(--brand)}
+  .moneyfield span{font-size:18px;font-weight:850;color:var(--muted)}
+  .moneyfield input{border:0;background:none;font-size:20px;font-weight:800;padding:10px 6px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);padding:0;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:var(--brand);border:3px solid var(--surface);box-shadow:var(--shadow);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--brand);border:3px solid var(--surface);box-shadow:var(--shadow);cursor:pointer}
+  .breakdown{display:flex;margin:0 2px 14px;gap:10px}
+  .breakdown .b{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px;text-align:center}
+  .breakdown .b .bk{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+  .breakdown .b .bv{font-size:17px;font-weight:850;margin-top:3px}
+  .mini-chart{margin:0 2px 14px;line-height:0}
+  .detail-row{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--border);font-size:13.5px}
+  .detail-row:last-child{border-bottom:0}
+  .detail-row .dk{color:var(--muted);font-weight:600}
+  .detail-row .dv{font-weight:850}
+  .assump{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.55;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:2px 2px 0}
+  .assump b{color:var(--text)}
+
   /* Toast */
   #toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 30px);transform:translate(-50%,20px);max-width:420px;width:calc(100% - 40px);
     background:var(--text);color:var(--bg);padding:14px 18px;border-radius:16px;font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);
@@ -236,6 +276,9 @@
       <div class="sub" id="greet-sub">Welcome back</div>
       <div class="name" id="greet-name">Friend</div>
     </div>
+    <button class="icon-btn" id="open-history" title="History" aria-label="History" style="margin-right:8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
     <button class="icon-btn" id="open-settings" title="Settings" aria-label="Settings">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -297,6 +340,84 @@
       <div class="sec-title" style="margin-top:14px"><h2>History</h2><a id="hist-export">Export ↑</a></div>
       <div id="history-list"></div>
     </section>
+
+    <!-- GROW -->
+    <section class="view" id="view-grow">
+      <div class="sec-title" style="margin-top:14px"><h2>Grow your savings</h2></div>
+      <div class="seg-lg" id="grow-seg">
+        <button class="on" data-calc="invest">📈 Invest it</button>
+        <button data-calc="mortgage">🏡 Mortgage</button>
+      </div>
+
+      <!-- INVEST -->
+      <div class="calc-panel on" id="panel-invest">
+        <p class="calc-intro">What if you <b>invested</b> the money you don't spend instead of letting it sit? Here's how it could grow.</p>
+        <div class="result" id="inv-result">
+          <div class="rk">Could grow to</div>
+          <div class="rv" id="inv-fv">$0</div>
+          <div class="rs" id="inv-sub">Adjust the numbers below</div>
+        </div>
+        <div class="mini-chart" id="inv-chart"></div>
+        <div class="breakdown">
+          <div class="b"><div class="bk">You invest</div><div class="bv" id="inv-contrib">$0</div></div>
+          <div class="b"><div class="bk">Growth</div><div class="bv" id="inv-growth" style="color:var(--brand)">$0</div></div>
+        </div>
+        <div class="card pad">
+          <div class="field">
+            <div class="flabel"><span class="fn">Starting amount</span></div>
+            <div class="moneyfield"><span id="inv-cur">$</span><input id="inv-amount" type="number" inputmode="decimal" min="0" step="50"></div>
+          </div>
+          <div class="field">
+            <div class="flabel"><span class="fn">Add every month</span></div>
+            <div class="moneyfield"><span id="inv-cur2">$</span><input id="inv-monthly" type="number" inputmode="decimal" min="0" step="10"></div>
+          </div>
+          <div class="field">
+            <div class="flabel"><span class="fn">Yearly return</span><span class="fv" id="inv-rate-v">6%</span></div>
+            <input type="range" id="inv-rate" min="1" max="12" step="0.5" value="6">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <div class="flabel"><span class="fn">Grow for</span><span class="fv" id="inv-years-v">10 yrs</span></div>
+            <input type="range" id="inv-years" min="1" max="40" step="1" value="10">
+          </div>
+        </div>
+        <div class="assump" id="inv-assump"></div>
+      </div>
+
+      <!-- MORTGAGE -->
+      <div class="calc-panel" id="panel-mortgage">
+        <p class="calc-intro">One day you'll have a mortgage. Every dollar you put on the <b>principal</b> instead of spending erases years of interest. See the payoff.</p>
+        <div class="result indigo" id="mtg-result">
+          <div class="rk">Interest you'd save</div>
+          <div class="rv" id="mtg-saved">$0</div>
+          <div class="rs" id="mtg-sub">Mortgage-free sooner, too</div>
+        </div>
+        <div class="card pad" style="margin-bottom:14px">
+          <div class="detail-row"><span class="dk">Your monthly payment</span><span class="dv" id="mtg-pay">$0</span></div>
+          <div class="detail-row"><span class="dk">Interest without extra</span><span class="dv" id="mtg-base">$0</span></div>
+          <div class="detail-row"><span class="dk">Interest with extra</span><span class="dv" id="mtg-new">$0</span></div>
+          <div class="detail-row"><span class="dk">Paid off sooner by</span><span class="dv" id="mtg-sooner" style="color:var(--accent)">—</span></div>
+        </div>
+        <div class="card pad">
+          <div class="field">
+            <div class="flabel"><span class="fn">Extra one-time payment</span></div>
+            <div class="moneyfield"><span id="mtg-cur">$</span><input id="mtg-extra" type="number" inputmode="decimal" min="0" step="100"></div>
+          </div>
+          <div class="field">
+            <div class="flabel"><span class="fn">Mortgage balance</span></div>
+            <div class="moneyfield"><span id="mtg-cur2">$</span><input id="mtg-balance" type="number" inputmode="decimal" min="1000" step="1000"></div>
+          </div>
+          <div class="field">
+            <div class="flabel"><span class="fn">Interest rate</span><span class="fv" id="mtg-rate-v">5%</span></div>
+            <input type="range" id="mtg-rate" min="1" max="9" step="0.25" value="5">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <div class="flabel"><span class="fn">Years remaining</span><span class="fv" id="mtg-years-v">25 yrs</span></div>
+            <input type="range" id="mtg-years" min="5" max="30" step="1" value="25">
+          </div>
+        </div>
+        <div class="assump" id="mtg-assump"></div>
+      </div>
+    </section>
   </main>
 
   <nav class="tabbar">
@@ -304,7 +425,7 @@
     <button data-tab="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg>Goals</button>
     <div class="fab-wrap"><button class="fab" id="fab" aria-label="Log a resist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
-    <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+    <button data-tab="grow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>Grow</button>
   </nav>
 </div>
 
@@ -414,7 +535,8 @@ function freshState(){
   return {
     user:{ name:"", currency:"CAD", theme:"auto", onboarded:false, createdAt: Date.now() },
     resists:[],
-    goals:[]
+    goals:[],
+    calc:{}
   };
 }
 let state = load();
@@ -423,6 +545,7 @@ function load(){
   return freshState();
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+if(!state.calc) state.calc = {};
 
 /* ---------- Helpers ---------- */
 const CATS = [
@@ -683,11 +806,13 @@ function go(tab){
   if(tab==="stats") renderStats();
   if(tab==="goals") renderGoals();
   if(tab==="history") renderHistory();
+  if(tab==="grow") renderGrow();
   if(tab==="home") renderHome();
 }
 $$(".tabbar button[data-tab]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
 $("#home-history-link").addEventListener("click",()=>go("history"));
 $("#home-goal-link").addEventListener("click",()=>go("goals"));
+$("#open-history").addEventListener("click",()=>go("history"));
 
 /* ---------- Add Resist ---------- */
 let pickedCat="impulse";
@@ -851,6 +976,127 @@ $("#ob-start").addEventListener("click",()=>{
   save(); closeSheet(); buildAddSheet(); renderAll();
   toast("Welcome, "+name.split(" ")[0]+"! Tap ➕ whenever you resist a buy.");
 });
+
+/* ---------- Grow / Calculators ---------- */
+function avgMonthlyPace(){
+  if(!state.resists.length) return 0;
+  const first=Math.min.apply(null,state.resists.map(r=>r.ts));
+  const months=Math.max(1,(Date.now()-first)/(30.44*86400000));
+  return totalSaved()/months;
+}
+function num(sel){ const v=parseFloat($(sel).value); return isNaN(v)?0:v; }
+
+// Future value: monthly compounding + monthly contributions
+function fvInvest(P,PMT,ratePct,years){
+  const i=ratePct/100/12, m=Math.round(years*12);
+  const fv = i===0 ? P+PMT*m : P*Math.pow(1+i,m)+PMT*((Math.pow(1+i,m)-1)/i);
+  const contributed=P+PMT*m;
+  return { fv, contributed, growth:Math.max(0,fv-contributed) };
+}
+
+// Interest saved by a one-time extra principal payment, keeping the same monthly payment
+function mortgageSave(P,ratePct,years,extra){
+  const i=ratePct/100/12, n=Math.round(years*12);
+  if(P<=0||n<=0) return null;
+  const M = i===0 ? P/n : P*i/(1-Math.pow(1+i,-n));
+  const interestBaseline=M*n-P;
+  let bal=Math.max(0,P-extra), months=0, paid=0, guard=n+2400;
+  while(bal>0.005 && months<guard){
+    const interest=i*bal, principal=M-interest;
+    if(principal<=0) break;            // payment can't cover interest — bail safely
+    if(principal>=bal){ paid+=bal+interest; bal=0; months++; break; }
+    bal-=principal; paid+=M; months++;
+  }
+  const interestScenario=(paid+Math.min(extra,P))-P;
+  return { M, interestBaseline, interestScenario,
+    saved:Math.max(0,interestBaseline-interestScenario),
+    monthsSaved:Math.max(0,n-months), n };
+}
+
+function moTxt(months){
+  const y=Math.floor(months/12), m=Math.round(months%12);
+  let s=""; if(y>0) s+=y+" yr"+(y>1?"s":""); if(m>0) s+=(s?" ":"")+m+" mo"; return s||"—";
+}
+
+// SVG area chart of projected value, year by year
+function investChartSVG(P,PMT,ratePct,years){
+  const pts=[], yrs=Math.max(1,Math.round(years));
+  for(let y=0;y<=yrs;y++) pts.push(fvInvest(P,PMT,ratePct,y).fv);
+  const max=Math.max.apply(null,pts.concat([1])), W=320,H=120,pad=4;
+  const X=i=>pad+(i/(pts.length-1))*(W-2*pad), Y=v=>H-pad-(v/max)*(H-2*pad);
+  let line="", area="";
+  pts.forEach((v,i)=>{ const c=X(i).toFixed(1)+" "+Y(v).toFixed(1); line+=(i?" L ":"M ")+c; area+=(i?" L ":"M ")+c; });
+  area+=" L "+X(pts.length-1).toFixed(1)+" "+(H-pad)+" L "+X(0).toFixed(1)+" "+(H-pad)+" Z";
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'+
+    '<defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity="0.35"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+area+'" fill="url(#ig)"/>'+
+    '<path d="'+line+'" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+
+let growReady=false;
+function setupGrow(){
+  if(growReady) return; growReady=true;
+  $$("#grow-seg button").forEach(b=>b.addEventListener("click",()=>{
+    const c=b.dataset.calc;
+    $$("#grow-seg button").forEach(x=>x.classList.toggle("on",x===b));
+    $("#panel-invest").classList.toggle("on",c==="invest");
+    $("#panel-mortgage").classList.toggle("on",c==="mortgage");
+    state.calc.mode=c; save();
+  }));
+  ["inv-amount","inv-monthly","inv-rate","inv-years"].forEach(id=>$("#"+id).addEventListener("input",recalcInvest));
+  ["mtg-extra","mtg-balance","mtg-rate","mtg-years"].forEach(id=>$("#"+id).addEventListener("input",recalcMortgage));
+}
+
+function renderGrow(){
+  setupGrow();
+  const c=state.calc;
+  $("#inv-cur").textContent=$("#inv-cur2").textContent=curSymbol();
+  $("#mtg-cur").textContent=$("#mtg-cur2").textContent=curSymbol();
+  if($("#inv-amount").value==="") $("#inv-amount").value = c.invAmount!=null?c.invAmount:Math.round(totalSaved());
+  if($("#inv-monthly").value==="") $("#inv-monthly").value = c.invMonthly!=null?c.invMonthly:(Math.max(0,Math.round(avgMonthlyPace()))||25);
+  $("#inv-rate").value=c.invRate||6; $("#inv-years").value=c.invYears||10;
+  if($("#mtg-extra").value==="") $("#mtg-extra").value = c.mtgExtra!=null?c.mtgExtra:(Math.max(100,Math.round(totalSaved()))||1000);
+  if($("#mtg-balance").value==="") $("#mtg-balance").value = c.mtgBalance||400000;
+  $("#mtg-rate").value=c.mtgRate||5; $("#mtg-years").value=c.mtgYears||25;
+  const mode=c.mode||"invest";
+  $$("#grow-seg button").forEach(x=>x.classList.toggle("on",x.dataset.calc===mode));
+  $("#panel-invest").classList.toggle("on",mode==="invest");
+  $("#panel-mortgage").classList.toggle("on",mode==="mortgage");
+  recalcInvest(); recalcMortgage();
+}
+
+function recalcInvest(){
+  const P=num("#inv-amount"), PMT=num("#inv-monthly"), rate=num("#inv-rate"), years=num("#inv-years");
+  $("#inv-rate-v").textContent=rate+"%";
+  $("#inv-years-v").textContent=years+" yr"+(years>1?"s":"");
+  const r=fvInvest(P,PMT,rate,years);
+  $("#inv-fv").textContent=fmt(r.fv);
+  $("#inv-contrib").textContent=fmt(r.contributed);
+  $("#inv-growth").textContent="+"+fmt(r.growth);
+  $("#inv-sub").innerHTML="Your "+fmt(r.contributed)+" could become <b>"+fmt(r.fv)+"</b> in "+years+" year"+(years>1?"s":"");
+  $("#inv-chart").innerHTML=investChartSVG(P,PMT,rate,years);
+  $("#inv-assump").innerHTML="📊 Assumes a <b>"+rate+"%</b> average yearly return, compounded monthly. A 5–7% long-run average is a common <b>moderate</b> estimate — markets rise and fall and nothing is guaranteed. An illustration, not financial advice.";
+  Object.assign(state.calc,{invAmount:P,invMonthly:PMT,invRate:rate,invYears:years}); save();
+}
+
+function recalcMortgage(){
+  const extra=num("#mtg-extra"), bal=num("#mtg-balance"), rate=num("#mtg-rate"), years=num("#mtg-years");
+  $("#mtg-rate-v").textContent=rate+"%";
+  $("#mtg-years-v").textContent=years+" yr"+(years>1?"s":"");
+  const r=mortgageSave(bal,rate,years,extra);
+  if(r){
+    $("#mtg-saved").textContent=fmt(r.saved);
+    $("#mtg-pay").textContent=fmt(r.M);
+    $("#mtg-base").textContent=fmt(r.interestBaseline);
+    $("#mtg-new").textContent=fmt(r.interestScenario);
+    $("#mtg-sooner").textContent=moTxt(r.monthsSaved);
+    $("#mtg-sub").innerHTML = extra>0
+      ? "Putting <b>"+fmt(extra)+"</b> on the principal saves <b>"+fmt(r.saved)+"</b> in interest"
+      : "Add an extra payment below to see the impact";
+  }
+  $("#mtg-assump").innerHTML="🏡 Assumes a <b>"+rate+"%</b> rate with your regular payment unchanged, and the extra going straight to principal today (so the loan ends sooner). ~5% reflects a <b>typical Canadian mortgage</b>. An estimate, not financial advice.";
+  Object.assign(state.calc,{mtgExtra:extra,mtgBalance:bal,mtgRate:rate,mtgYears:years}); save();
+}
 
 /* ---------- Confetti ---------- */
 const cv=$("#confetti"); const ctx=cv.getContext("2d"); let parts=[]; let raf=null;
