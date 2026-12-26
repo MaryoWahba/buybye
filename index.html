@@ -690,7 +690,7 @@ function renderHome(){
 function goalCardHTML(g){
   const left = Math.max(0, g.target-g.funded);
   return '<div class="goal card '+(g.done?"done":"")+'">'+
-    '<div class="top"><div class="gicon">'+(g.emoji||"🎯")+'</div>'+
+    '<div class="top"><div class="gicon">'+esc(g.emoji||"🎯")+'</div>'+
     '<div><div class="gname">'+esc(g.name)+'</div><div class="gsub">'+(g.done?"Goal reached! 🎉":fmt(left)+" to go")+'</div></div>'+
     '<div class="pct">'+Math.round(g.pct)+'%</div></div>'+
     '<div class="bar"><i></i></div>'+
@@ -699,7 +699,7 @@ function goalCardHTML(g){
 
 function rowHTML(r){
   const c = catOf(r.category);
-  return '<div class="row tap" data-rid="'+r.id+'"><div class="ricon">'+c.e+'</div>'+
+  return '<div class="row tap" data-rid="'+esc(r.id)+'"><div class="ricon">'+c.e+'</div>'+
     '<div class="rmid"><div class="t">'+esc(r.item||c.n)+'</div><div class="s">'+c.n+' · '+prettyDay(dayKey(r.ts))+'</div></div>'+
     '<div class="ramt">+'+fmt(r.amount)+'</div></div>';
 }
@@ -713,9 +713,9 @@ function renderGoals(){
   }
   list.innerHTML = gp.map((g,i)=>{
     const tag = i===0 ? '<span class="pill" style="margin-left:8px">Filling now</span>' : (g.funded>0 && !g.done ? '' : '');
-    let html = '<div data-gid="'+g.id+'" class="goal-wrap" style="margin-bottom:12px">';
-    html += '<div class="goal card '+(g.done?"done":"")+'" data-edit="'+g.id+'" style="cursor:pointer">'+
-      '<div class="top"><div class="gicon">'+(g.emoji||"🎯")+'</div>'+
+    let html = '<div data-gid="'+esc(g.id)+'" class="goal-wrap" style="margin-bottom:12px">';
+    html += '<div class="goal card '+(g.done?"done":"")+'" data-edit="'+esc(g.id)+'" style="cursor:pointer">'+
+      '<div class="top"><div class="gicon">'+esc(g.emoji||"🎯")+'</div>'+
       '<div style="min-width:0"><div class="gname">'+esc(g.name)+(i===0?' '+tag:'')+'</div><div class="gsub">'+(g.done?"Reached! 🎉":fmt(Math.max(0,g.target-g.funded))+" to go")+'</div></div>'+
       '<div class="pct">'+Math.round(g.pct)+'%</div></div>'+
       '<div class="bar"><i></i></div>'+
@@ -940,6 +940,7 @@ $("#import-file").addEventListener("change",e=>{
     try{
       const data=JSON.parse(rd.result);
       if(!data.user||!Array.isArray(data.resists)) throw 0;
+      if(data.resists.some(r=>!Number.isFinite(r.amount))||(data.goals||[]).some(g=>!Number.isFinite(g.target))) throw 0; // amounts must be real numbers
       if(confirm("Replace your current data with this backup?")){
         state=data; save(); closeSheet(); buildAddSheet(); renderAll(); go("home"); toast("Data restored 📥");
       }
@@ -974,7 +975,7 @@ $("#ob-start").addEventListener("click",()=>{
     state.goals.push({ id:uid(), name:gn, target:Math.round(gt*100)/100, emoji:gn.toLowerCase().includes("house")?"🏠":"🎯", createdAt:Date.now() });
   }
   save(); closeSheet(); buildAddSheet(); renderAll();
-  toast("Welcome, "+name.split(" ")[0]+"! Tap ➕ whenever you resist a buy.");
+  toast("Welcome, "+esc(name.split(" ")[0])+"! Tap ➕ whenever you resist a buy.");
 });
 
 /* ---------- Grow / Calculators ---------- */
